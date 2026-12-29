@@ -1,0 +1,8 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "main-capability",
+  "description": "Cove local planner; no filesystem, shell, remote content or server access.",
+  "local": true,
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}
