@@ -812,7 +812,7 @@ button:active:not(:disabled) { transform: translateY(1px); }
 .toast::after { content: ''; position: absolute; left: 16px; right: 16px; bottom: 4px; height: 2px; border-radius: 999px; background: #91a57980; transform-origin: left; animation: cove-toast-lifetime 4.5s linear both; pointer-events: none; }
 .toast.is-completion { border-color: #a3b78a; }
 .toast.is-completion .toast-icon { animation: cove-complete .4s ease-out backwards; }
-.toast.is-completion .toast-icon path { stroke-dasharray: 26; animation: cove-tick .35s ease-out backwards; }
+.task-check svg path, .toast.is-completion .toast-icon path { stroke-dasharray: 26; animation: cove-tick .35s ease-out backwards; }
 
 @media (max-width: 850px) {
   .sidebar-overlay { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .25s ease, visibility .25s; }

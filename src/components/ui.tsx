@@ -16,6 +16,8 @@ interface ModalProps {
 export function Modal({ title, subtitle, onClose, children, className = '' }: ModalProps) {
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
+  // Capture the invoker during render, before React autoFocus moves into the dialog.
+  const previousFocusRef = useRef<HTMLElement | null>(document.activeElement as HTMLElement | null);
   const closeRef = useRef(onClose);
   const closingRef = useRef(false);
   const closingTimer = useRef<number | null>(null);
@@ -35,21 +37,21 @@ export function Modal({ title, subtitle, onClose, children, className = '' }: Mo
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
-    const previousFocus = document.activeElement as HTMLElement | null;
     document.body.style.overflow = 'hidden';
     const dialog = dialogRef.current;
     const focusable = dialog?.querySelectorAll<HTMLElement>('input, textarea, select, button');
-    const initial = dialog?.querySelector<HTMLElement>('[autofocus]') || focusable?.[1] || focusable?.[0];
+    const initial = dialog?.querySelector<HTMLElement>('input[autofocus], textarea[autofocus], select[autofocus], button[autofocus]') || focusable?.[0];
     initial?.focus();
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (closingRef.current) { event.preventDefault(); return; }
-      if (event.key === 'Escape') { event.preventDefault(); requestCloseRef.current(); }
+      if (event.defaultPrevented) return;
+      if (closingRef.current) { event.preventDefault(); event.stopImmediatePropagation(); return; }
+      if (event.key === 'Escape') { event.preventDefault(); event.stopImmediatePropagation(); requestCloseRef.current(); return; }
       if (event.key === 'Tab' && focusable?.length) {
         const first = focusable[0];
         const last = focusable[focusable.length - 1];
-        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+        if (event.shiftKey && (document.activeElement === first || !dialog?.contains(document.activeElement))) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && (document.activeElement === last || !dialog?.contains(document.activeElement))) { event.preventDefault(); first.focus(); }
       }
     };
     document.addEventListener('keydown', onKeyDown);
@@ -57,6 +59,7 @@ export function Modal({ title, subtitle, onClose, children, className = '' }: Mo
       if (closingTimer.current !== null) window.clearTimeout(closingTimer.current);
       document.body.style.overflow = previousOverflow;
       document.removeEventListener('keydown', onKeyDown);
+      const previousFocus = previousFocusRef.current;
       if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
     };
   }, []);
@@ -67,7 +70,7 @@ export function Modal({ title, subtitle, onClose, children, className = '' }: Mo
 
   return (
     <div className={`modal-backdrop ${closing ? 'is-closing' : ''}`} onMouseDown={(event) => { if (event.target === event.currentTarget) requestClose(); }}>
-      <div ref={dialogRef} className={`modal ${className}`} role="dialog" aria-modal="true" aria-labelledby={titleId} aria-hidden={closing || undefined} inert={closing}>
+      <div ref={dialogRef} className={`modal ${className}`} role="dialog" aria-modal="true" aria-labelledby={titleId} data-state={closing ? 'closed' : 'open'} inert={closing}>
         <div className="modal-header">
           <div><h2 id={titleId}>{title}</h2>{subtitle && <p>{subtitle}</p>}</div>
           <button className="icon-button" onClick={requestClose} aria-label="Đóng cửa sổ"><X size={20} /></button>

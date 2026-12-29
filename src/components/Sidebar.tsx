@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { Archive, ArrowUpRight, CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, CircleUserRound, ClipboardList, FileText, LayoutDashboard, Plus, Sun, X } from 'lucide-react';
 import type { Task, View } from '../types';
 import { CoveMark } from './CoveMark';
@@ -16,7 +16,6 @@ interface SidebarProps {
 
 export function Sidebar({ view, tasks, onNavigate, onAdd, mobileOpen, onMobileClose }: SidebarProps) {
   const isCompact = useMediaQuery('(max-width: 850px)');
-  const wasOpen = useRef(mobileOpen);
   const active = tasks.filter((task) => !task.completed);
   const todayCount = active.filter((task) => task.dueDate <= todayKey()).length;
   const upcomingCount = active.filter((task) => task.dueDate > todayKey()).length;
@@ -28,12 +27,30 @@ export function Sidebar({ view, tasks, onNavigate, onAdd, mobileOpen, onMobileCl
     { view: 'completed', label: 'Đã hoàn thành', icon: CheckCircle2, count: completedCount },
   ];
   useEffect(() => {
-    if (isCompact) {
-      if (mobileOpen) document.querySelector<HTMLButtonElement>('.sidebar-close')?.focus({ preventScroll: true });
-      else if (wasOpen.current) document.querySelector<HTMLButtonElement>('.mobile-menu')?.focus({ preventScroll: true });
-    }
-    wasOpen.current = mobileOpen;
-  }, [isCompact, mobileOpen]);
+    if (!mobileOpen) return;
+    const previousFocus = document.activeElement as HTMLElement | null;
+    const previousOverflow = document.body.style.overflow;
+    const drawer = document.querySelector<HTMLElement>('.sidebar');
+    const getFocusable = () => Array.from(drawer?.querySelectorAll<HTMLElement>('button:not(:disabled)') ?? []).filter((element) => element.getClientRects().length > 0);
+    drawer?.querySelector<HTMLButtonElement>('.sidebar-close')?.focus({ preventScroll: true });
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented) return;
+      if (event.key === 'Escape') { event.preventDefault(); onMobileClose(); return; }
+      if (event.key !== 'Tab') return;
+      const focusable = getFocusable();
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener('keydown', onKeyDown);
+      if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
+    };
+  }, [mobileOpen, onMobileClose]);
 
   return <>
     <button className={`sidebar-overlay ${mobileOpen ? 'is-open' : ''}`} aria-label="Đóng thanh điều hướng" aria-hidden={!mobileOpen} disabled={!mobileOpen} tabIndex={mobileOpen ? 0 : -1} onClick={onMobileClose} />
