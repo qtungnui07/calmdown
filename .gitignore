@@ -1,0 +1,13 @@
+node_modules/
+dist/
+desktop/
+build/*.png
+build/*.ico
+*.local
+*.tsbuildinfo
+.DS_Store
+coverage/
+test-results/
+test-results-electron/
+test-results-native/
+playwright-report/

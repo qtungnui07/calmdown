@@ -1,0 +1,43 @@
+{
+  "name": "nhip-personal-planner",
+  "version": "1.1.0",
+  "description": "Your day, in one calm place. A quiet personal space for tasks, reminders and notes.",
+  "author": "Cove",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "dev:desktop": "tauri dev",
+    "build": "tsc -b && vite build",
+    "build:desktop": "tauri build",
+    "preview": "vite preview",
+    "generate:icon": "node scripts/generate-icon.cjs",
+    "test": "vitest run",
+    "test:rust": "cargo test --manifest-path src-tauri/Cargo.toml",
+    "test:e2e": "playwright test",
+    "test:native": "node scripts/test-native.cjs"
+  },
+  "dependencies": {
+    "lucide-react": "^0.468.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "overrides": {
+    "tar": "^8.2.3",
+    "minimatch": "^11.0.28",
+    "semver": "^7.8.6"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@tauri-apps/cli": "^2.13.1",
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "png-to-ico": "^3.0.2",
+    "sharp": "^0.35.6",
+    "typescript": "~5.7.2",
+    "vite": "^8.4.6",
+    "vitest": "^4.1.12"
+  }
+}
