@@ -1,6 +1,8 @@
+import { useEffect, useRef } from 'react';
 import { Archive, ArrowUpRight, CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, CircleUserRound, ClipboardList, FileText, LayoutDashboard, Plus, Sun, X } from 'lucide-react';
 import type { Task, View } from '../types';
 import { CoveMark } from './CoveMark';
+import { useMediaQuery } from '../hooks/useMediaQuery';
 import { todayKey } from '../utils/dates';
 
 interface SidebarProps {
@@ -13,6 +15,8 @@ interface SidebarProps {
 }
 
 export function Sidebar({ view, tasks, onNavigate, onAdd, mobileOpen, onMobileClose }: SidebarProps) {
+  const isCompact = useMediaQuery('(max-width: 850px)');
+  const wasOpen = useRef(mobileOpen);
   const active = tasks.filter((task) => !task.completed);
   const todayCount = active.filter((task) => task.dueDate <= todayKey()).length;
   const upcomingCount = active.filter((task) => task.dueDate > todayKey()).length;
@@ -23,9 +27,17 @@ export function Sidebar({ view, tasks, onNavigate, onAdd, mobileOpen, onMobileCl
     { view: 'upcoming', label: 'Sắp tới', icon: Archive, count: upcomingCount },
     { view: 'completed', label: 'Đã hoàn thành', icon: CheckCircle2, count: completedCount },
   ];
+  useEffect(() => {
+    if (isCompact) {
+      if (mobileOpen) document.querySelector<HTMLButtonElement>('.sidebar-close')?.focus({ preventScroll: true });
+      else if (wasOpen.current) document.querySelector<HTMLButtonElement>('.mobile-menu')?.focus({ preventScroll: true });
+    }
+    wasOpen.current = mobileOpen;
+  }, [isCompact, mobileOpen]);
+
   return <>
-    {mobileOpen && <button className="sidebar-overlay" onClick={onMobileClose} aria-label="Đóng thanh điều hướng" />}
-    <aside className={`sidebar ${mobileOpen ? 'sidebar-mobile-open' : ''}`}>
+    <button className={`sidebar-overlay ${mobileOpen ? 'is-open' : ''}`} aria-label="Đóng thanh điều hướng" aria-hidden={!mobileOpen} disabled={!mobileOpen} tabIndex={mobileOpen ? 0 : -1} onClick={onMobileClose} />
+    <aside className={`sidebar ${mobileOpen ? 'sidebar-mobile-open' : ''}`} aria-label="Cove" aria-hidden={isCompact && !mobileOpen} inert={isCompact && !mobileOpen}>
       <div className="brand-row"><button className="brand" onClick={() => navigate('dashboard')} aria-label="Cove — Tổng quan"><span className="brand-mark"><CoveMark width={25} height={25} /></span><span className="brand-name">cove<span>.</span></span></button><button className="icon-button sidebar-close" onClick={onMobileClose} aria-label="Đóng menu"><X size={20} /></button></div>
       <p className="brand-tagline">Your day, in one calm place.</p>
       <button className="button sidebar-add" onClick={onAdd}><Plus size={19} />Thêm việc mới<span>⌘ K</span></button>

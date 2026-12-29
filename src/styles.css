@@ -781,3 +781,51 @@ button:active:not(:disabled) { transform: translateY(1px); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* Gentle interaction polish; freed after each short animation, with no layout animation. */
+.page-heading { animation: cove-rise .3s ease-out backwards; }
+.welcome-progress { animation: cove-seal-in .45s .1s ease-out backwards; }
+.view-transition { animation: cove-card-in .3s cubic-bezier(.22, .68, 0, 1.01) backwards; }
+.view-enter .stat-card,
+.view-enter .task-item,
+.view-enter .note-card { animation-fill-mode: backwards; }
+.stat-arrow, .text-link > svg { transition: transform .18s ease; }
+.stat-card:hover .stat-arrow, .text-link:hover > svg { transform: translateX(2px); }
+.nav-link.active::before { transform-origin: center; animation: cove-nav-mark .25s ease-out backwards; }
+.note-pin.is-pinned svg { animation: cove-pin .28s ease-out backwards; }
+.note-editor { transition: background-color .25s ease; }
+.color-swatch.selected { animation: cove-seal-in .22s ease-out backwards; }
+.task-title { transition: color .22s ease; }
+.ring-value { transition: none; }
+
+.reminders-popover { transform-origin: top right; }
+.reminders-popover.is-closing { animation: cove-popover-out .18s ease-in both; pointer-events: none; }
+.modal-backdrop:not(.is-closing) .modal { animation: modal-in .24s cubic-bezier(.2, .72, .2, 1) backwards; }
+.modal-backdrop.is-closing { animation: cove-backdrop-out .22s ease-in both; pointer-events: none; }
+.modal-backdrop.is-closing .modal { animation: cove-modal-out .22s ease-in both; }
+
+.calendar-month-transition, .agenda-content { animation: cove-rise .24s ease-out backwards; }
+.calendar-day { transition: background-color .18s ease, box-shadow .18s ease; }
+.mobile-bottom-nav > button { transition: color .18s ease, transform .18s ease; }
+.mobile-bottom-nav > button.active:not(.mobile-add) > svg { animation: cove-nav-mark .24s ease-out backwards; }
+.toast { overflow: hidden; }
+.toast::after { content: ''; position: absolute; left: 16px; right: 16px; bottom: 4px; height: 2px; border-radius: 999px; background: #91a57980; transform-origin: left; animation: cove-toast-lifetime 4.5s linear both; pointer-events: none; }
+.toast.is-completion { border-color: #a3b78a; }
+.toast.is-completion .toast-icon { animation: cove-complete .4s ease-out backwards; }
+.toast.is-completion .toast-icon path { stroke-dasharray: 26; animation: cove-tick .35s ease-out backwards; }
+
+@media (max-width: 850px) {
+  .sidebar-overlay { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .25s ease, visibility .25s; }
+  .sidebar-overlay.is-open { opacity: 1; visibility: visible; pointer-events: auto; }
+}
+
+@keyframes cove-rise { from { opacity: 0; transform: translate3d(0, 7px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+@keyframes cove-seal-in { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: scale(1); } }
+@keyframes cove-nav-mark { from { opacity: 0; transform: translateY(2px) scale(.8); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes cove-pin { from { opacity: .5; transform: translateY(2px) scale(.8); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes cove-popover-out { from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } to { opacity: 0; transform: translate3d(0, -4px, 0) scale(.98); } }
+@keyframes cove-backdrop-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes cove-modal-out { from { opacity: 1; transform: translateY(0) scale(1); } to { opacity: 0; transform: translateY(8px) scale(.98); } }
+@keyframes cove-toast-lifetime { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@keyframes cove-complete { 0% { opacity: .3; transform: scale(.8); } 70% { opacity: 1; transform: scale(1.08); } 100% { opacity: 1; transform: scale(1); } }
+

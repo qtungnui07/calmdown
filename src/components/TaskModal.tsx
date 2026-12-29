@@ -35,7 +35,7 @@ export function TaskModal({ task, defaultDate, onSave, onClose }: TaskModalProps
   };
 
   return <Modal title={task ? 'Chỉnh sửa công việc' : 'Việc mới, nhịp mới'} subtitle="Một bước nhỏ cho một ngày có chủ đích." onClose={onClose} className="task-modal">
-    <form onSubmit={submit}>
+    {(requestClose) => <form onSubmit={submit}>
       <div className="modal-body">
         <label className="field field-title"><span>Tên công việc <em>*</em></span><input autoFocus value={draft.title} maxLength={140} onChange={(event) => { update('title', event.target.value); setError(''); }} placeholder="Bạn muốn hoàn thành việc gì?" aria-invalid={Boolean(error)} />{error && <small className="field-error">{error}</small>}</label>
         <label className="field"><span>Chi tiết</span><textarea value={draft.details} maxLength={600} onChange={(event) => update('details', event.target.value)} placeholder="Thêm một chút chi tiết (không bắt buộc)" rows={3} /></label>
@@ -49,7 +49,7 @@ export function TaskModal({ task, defaultDate, onSave, onClose }: TaskModalProps
         </div>
         <fieldset className="priority-picker"><legend>Mức độ ưu tiên</legend><div>{(['high', 'medium', 'low'] as Priority[]).map((priority) => <button key={priority} type="button" className={`priority-choice priority-choice-${priority} ${draft.priority === priority ? 'selected' : ''}`} onClick={() => update('priority', priority)} aria-pressed={draft.priority === priority}><span />{priority === 'high' ? 'Quan trọng' : priority === 'medium' ? 'Vừa phải' : 'Có thể từ từ'}</button>)}</div></fieldset>
       </div>
-      <div className="modal-footer"><button type="button" className="button button-secondary" onClick={onClose}>Để sau</button><button type="submit" className="button button-primary">{task ? 'Lưu thay đổi' : 'Thêm vào ngày của tôi'}</button></div>
-    </form>
+      <div className="modal-footer"><button type="button" className="button button-secondary" onClick={requestClose}>Để sau</button><button type="submit" className="button button-primary">{task ? 'Lưu thay đổi' : 'Thêm vào ngày của tôi'}</button></div>
+    </form>}
   </Modal>;
 }

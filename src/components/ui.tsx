@@ -1,14 +1,15 @@
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { BookOpen, BriefcaseBusiness, Check, CheckCheck, Clock3, HeartPulse, Pencil, Pin, Trash2, UserRound, X } from 'lucide-react';
 import type { Category, Note, Priority, Task } from '../types';
 import { dueLabel, fromDateKey, isOverdue } from '../utils/dates';
+import { useMediaQuery } from '../hooks/useMediaQuery';
 
 interface ModalProps {
   title: string;
   subtitle?: string;
   onClose: () => void;
-  children: ReactNode;
+  children: (requestClose: () => void) => ReactNode;
   className?: string;
 }
 
@@ -16,10 +17,25 @@ export function Modal({ title, subtitle, onClose, children, className = '' }: Mo
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef(onClose);
+  const closingRef = useRef(false);
+  const closingTimer = useRef<number | null>(null);
+  const [closing, setClosing] = useState(false);
+  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   closeRef.current = onClose;
+
+  const requestClose = () => {
+    if (closingRef.current) return;
+    if (reducedMotion) { closeRef.current(); return; }
+    closingRef.current = true;
+    setClosing(true);
+    closingTimer.current = window.setTimeout(() => closeRef.current(), 220);
+  };
+  const requestCloseRef = useRef(requestClose);
+  requestCloseRef.current = requestClose;
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
+    const previousFocus = document.activeElement as HTMLElement | null;
     document.body.style.overflow = 'hidden';
     const dialog = dialogRef.current;
     const focusable = dialog?.querySelectorAll<HTMLElement>('input, textarea, select, button');
@@ -27,7 +43,8 @@ export function Modal({ title, subtitle, onClose, children, className = '' }: Mo
     initial?.focus();
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') closeRef.current();
+      if (closingRef.current) { event.preventDefault(); return; }
+      if (event.key === 'Escape') { event.preventDefault(); requestCloseRef.current(); }
       if (event.key === 'Tab' && focusable?.length) {
         const first = focusable[0];
         const last = focusable[focusable.length - 1];
@@ -37,19 +54,25 @@ export function Modal({ title, subtitle, onClose, children, className = '' }: Mo
     };
     document.addEventListener('keydown', onKeyDown);
     return () => {
+      if (closingTimer.current !== null) window.clearTimeout(closingTimer.current);
       document.body.style.overflow = previousOverflow;
       document.removeEventListener('keydown', onKeyDown);
+      if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
     };
   }, []);
 
+  useEffect(() => {
+    if (reducedMotion && closingRef.current) closeRef.current();
+  }, [reducedMotion]);
+
   return (
-    <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-      <div ref={dialogRef} className={`modal ${className}`} role="dialog" aria-modal="true" aria-labelledby={titleId}>
+    <div className={`modal-backdrop ${closing ? 'is-closing' : ''}`} onMouseDown={(event) => { if (event.target === event.currentTarget) requestClose(); }}>
+      <div ref={dialogRef} className={`modal ${className}`} role="dialog" aria-modal="true" aria-labelledby={titleId} aria-hidden={closing || undefined} inert={closing}>
         <div className="modal-header">
           <div><h2 id={titleId}>{title}</h2>{subtitle && <p>{subtitle}</p>}</div>
-          <button className="icon-button" onClick={onClose} aria-label="Đóng cửa sổ"><X size={20} /></button>
+          <button className="icon-button" onClick={requestClose} aria-label="Đóng cửa sổ"><X size={20} /></button>
         </div>
-        {children}
+        {children(requestClose)}
       </div>
     </div>
   );
@@ -109,12 +132,36 @@ export function ProgressRing({ value, size = 116, stroke = 9 }: { value: number;
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
   const safeValue = Math.max(0, Math.min(100, value));
+  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
+  const animatedValue = useRef(0);
+  const [displayValue, setDisplayValue] = useState(0);
+
+  useEffect(() => {
+    if (reducedMotion) {
+      animatedValue.current = safeValue;
+      setDisplayValue(safeValue);
+      return;
+    }
+    const from = animatedValue.current;
+    const startedAt = performance.now();
+    let frame = 0;
+    const tick = (now: number) => {
+      const progress = Math.min(1, (now - startedAt) / 650);
+      const next = from + (safeValue - from) * (1 - (1 - progress) ** 3);
+      animatedValue.current = next;
+      setDisplayValue(next);
+      if (progress < 1) frame = window.requestAnimationFrame(tick);
+    };
+    frame = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(frame);
+  }, [safeValue, reducedMotion]);
+
   return <div className="progress-ring" style={{ width: size, height: size }} role="img" aria-label={`Đã hoàn thành ${Math.round(safeValue)}%`}>
     <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
       <circle className="ring-track" strokeWidth={stroke} r={radius} cx={size / 2} cy={size / 2} fill="transparent" />
-      <circle className="ring-value" strokeWidth={stroke} r={radius} cx={size / 2} cy={size / 2} fill="transparent" strokeDasharray={circumference} strokeDashoffset={circumference - safeValue / 100 * circumference} />
+      <circle className="ring-value" strokeWidth={stroke} r={radius} cx={size / 2} cy={size / 2} fill="transparent" strokeDasharray={circumference} strokeDashoffset={circumference - displayValue / 100 * circumference} />
     </svg>
-    <span><strong>{Math.round(safeValue)}<small>%</small></strong><small>hoàn thành</small></span>
+    <span><strong>{Math.round(displayValue)}<small>%</small></strong><small>hoàn thành</small></span>
   </div>;
 }
 
