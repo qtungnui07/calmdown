@@ -89,8 +89,8 @@ Lần đầu chạy kiểm thử browser: `npx playwright install chromium`.
 Trên máy đã export Nhịp, `node scripts/test-installed.cjs` kiểm tra chính `%LOCALAPPDATA%\Cove\cove-app.exe` bằng một bản copy của export trong profile tạm riêng. Nó kiểm tra số việc/ghi chú, file export không đổi và runtime Rust; không thay đổi dữ liệu của cửa sổ Cove thông thường.
 
 - Installer Electron trung gian: `124,243,797` bytes (~`118.5 MiB`).
-- Installer native bàn giao: `1,221,995` bytes (~`1.17 MiB`), giảm khoảng `99%` dung lượng file cài.
-- Executable native: `3,653,120` bytes (~`3.48 MiB`). WebView2 Runtime dùng chung với hệ thống, không gói vào installer.
+- Installer native bàn giao: `1,224,045` bytes (~`1.17 MiB`), giảm khoảng `99%` dung lượng file cài.
+- Executable native: `3,653,632` bytes (~`3.48 MiB`). WebView2 Runtime dùng chung với hệ thống, không gói vào installer.
 
 - Chuyển trang thấy rõ và modal có nhịp nảy; minh họa sóng/mặt trời/lá chuyển động nhẹ liên tục.
 - Vòng tiến độ, thanh tuần, dấu hoàn thành, ghim và nút bấm có phản hồi trực quan.
