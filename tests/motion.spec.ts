@@ -12,7 +12,7 @@ test('dialogs, popovers and task feedback animate and restore focus', async ({ p
   await addTask.click();
   const backdrop = page.locator('.modal-backdrop');
   await expect(backdrop).toBeVisible();
-  await expect(page.locator('.modal')).toHaveCSS('animation-name', 'modal-in');
+  await expect(page.locator('.modal')).toHaveCSS('animation-name', 'cove-modal-pop');
   await page.keyboard.press('Escape');
   await expect(backdrop).toHaveClass(/is-closing/);
   await expect(page.locator('.modal')).toHaveCSS('animation-name', 'cove-modal-out');
@@ -22,14 +22,27 @@ test('dialogs, popovers and task feedback animate and restore focus', async ({ p
   const bell = page.getByRole('button', { name: 'Nhắc việc', exact: true });
   await bell.click();
   await expect(page.locator('.reminders-popover')).toBeVisible();
+  await expect(page.locator('.reminders-popover')).toHaveCSS('animation-name', 'popover-in');
+  const exitObserved = page.locator('.reminders-popover').evaluate((popover) => new Promise((resolve) => {
+    if (popover.classList.contains('is-closing')) { resolve(true); return; }
+    const observer = new MutationObserver(() => {
+      if (!popover.classList.contains('is-closing')) return;
+      observer.disconnect();
+      resolve(true);
+    });
+    observer.observe(popover, { attributes: true, attributeFilter: ['class'] });
+    window.setTimeout(() => { observer.disconnect(); resolve(false); }, 2000);
+  }));
   await bell.click();
-  await expect(page.locator('.reminders-popover')).toHaveClass(/is-closing/);
   await expect(page.locator('.reminders-popover')).toHaveCount(0);
+  expect(await exitObserved).toBe(true);
 
   await sidebar(page).getByRole('button', { name: /Việc của tôi/ }).click();
+  await page.getByRole('tab', { name: /Tất cả/ }).click();
   await page.getByRole('button', { name: 'Hoàn thành: Hoàn thiện bản trình bày dự án', exact: true }).click();
   await expect(page.locator('.toast.is-completion')).toBeVisible();
-  await expect(page.locator('.toast-icon')).toHaveCSS('animation-name', 'cove-complete');
+  await expect(page.locator('.task-item.is-completing')).toHaveCount(1);
+  await expect(page.locator('.task-item.is-completing .task-check')).toHaveCSS('animation-name', 'cove-task-pop');
   await sidebar(page).getByRole('button', { name: 'Tổng quan', exact: true }).click();
   const ring = page.locator('.progress-ring');
   await expect.poll(async () => {

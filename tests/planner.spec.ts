@@ -78,7 +78,8 @@ test('Cove keeps motion gentle and honors reduced motion preferences', async ({ 
   await page.goto('/');
   await expect(page).toHaveTitle('Cove — Your day, in one calm place.');
   await expect(page.locator('.brand-name')).toHaveText('cove.');
-  await expect(page.locator('.cove-horizon')).toHaveCSS('animation-name', 'cove-wave');
+  await expect(page.locator('.cove-horizon')).toHaveCSS('animation-name', 'cove-sun-float');
+  await expect(page.locator('.cove-water g')).toHaveCSS('animation-name', 'cove-water-drift');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect.poll(async () => page.locator('.cove-horizon').evaluate((element) => parseFloat(getComputedStyle(element).animationDuration))).toBeLessThanOrEqual(0.00001);
   await expect.poll(async () => page.locator('.view-transition').evaluate((element) => parseFloat(getComputedStyle(element).animationDuration))).toBeLessThanOrEqual(0.00001);
