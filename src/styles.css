@@ -833,7 +833,7 @@ button:active:not(:disabled) { transform: translateY(1px); }
   to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 /* Visible motion: short, readable interactions and one quiet living illustration. */
-.view-transition { animation: cove-page-in .52s cubic-bezier(.2, .78, .2, 1) backwards; }
+.view-transition { animation: cove-page-in .62s cubic-bezier(.16, .84, .32, 1) backwards; }
 .view-enter .stat-card { animation-duration: .44s; }
 .view-enter .stat-card:nth-child(2) { animation-delay: .08s; }
 .view-enter .stat-card:nth-child(3) { animation-delay: .16s; }
@@ -900,9 +900,63 @@ button:active:not(:disabled) { transform: translateY(1px); }
   0%, 100% { opacity: .3; transform: scale(.7) rotate(-15deg); }
   50% { opacity: 1; transform: scale(1.15) rotate(10deg); }
 }
-@media (max-width: 1100px) {
-  .calm-scene { right: 135px; }
+/* The overview has an explicit replay so motion is discoverable after the intro. */
+.welcome-card { transform-origin: 72% 50%; animation: cove-welcome-reveal .85s cubic-bezier(.18, .78, .24, 1) backwards; }
+.welcome-copy { animation: cove-welcome-copy-in .68s .16s cubic-bezier(.2, .8, .3, 1) backwards; }
+.motion-replay-alt { animation-name: cove-welcome-reveal-alt; }
+.motion-replay { min-height: 32px; padding: 5px 0; margin-top: 5px; color: #8a674a; display: inline-flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 650; opacity: .9; }
+.motion-replay svg { transition: transform .3s ease; }
+.motion-replay:hover { color: #496d53; opacity: 1; }
+.motion-replay:hover svg { transform: translateX(3px) scale(1.25); }
+@media (prefers-reduced-motion: no-preference) {
+  .progress-ring .ring-value { animation: cove-ring-fill 1.2s .24s cubic-bezier(.2, .7, .2, 1) backwards; }
+  .welcome-progress { animation: cove-ring-arrive .9s .12s cubic-bezier(.18, .82, .24, 1) backwards; }
 }
+@keyframes cove-welcome-reveal {
+  0% { opacity: .45; transform: translate3d(0, 32px, 0) scale(.94); }
+  70% { opacity: 1; transform: translate3d(0, -3px, 0) scale(1.005); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes cove-welcome-reveal-alt {
+  0% { opacity: .45; transform: translate3d(0, 32px, 0) scale(.94); }
+  70% { opacity: 1; transform: translate3d(0, -3px, 0) scale(1.005); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes cove-welcome-copy-in {
+  from { opacity: 0; transform: translate3d(-30px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes cove-ring-fill {
+  from { stroke-dasharray: 0 100; opacity: .25; }
+}
+@keyframes cove-ring-arrive {
+  0% { opacity: 0; transform: rotate(-50deg) scale(.6); }
+  70% { opacity: 1; transform: rotate(6deg) scale(1.08); }
+  100% { opacity: 1; transform: rotate(0) scale(1); }
+}
+.calm-scene { color: #ac895a; }
+.calm-scene .cove-horizon { top: 12px; left: 46px; width: 74px; height: 74px; animation: cove-sun-float 4.5s ease-in-out infinite; }
+.calm-scene .cove-sun-core { animation: cove-sun-core-glow 4.5s ease-in-out infinite; }
+.calm-scene .cove-water { width: 220px; height: 72px; color: #986f46; opacity: .85; }
+.calm-scene .cove-water g { animation: cove-water-drift 3.8s linear infinite; }
+.calm-scene .cove-plant { transform-origin: 50% 100%; animation: cove-leaf-sway 5.4s ease-in-out infinite; }
+@keyframes cove-sun-core-glow {
+  0%, 100% { opacity: .7; }
+  50% { opacity: 1; }
+}
+@keyframes cove-leaf-sway {
+  0%, 100% { transform: rotate(-5deg); }
+  50% { transform: rotate(5deg); }
+}
+@keyframes cove-sun-float {
+  0%, 100% { transform: translate3d(-9px, 5px, 0); opacity: .78; }
+  50% { transform: translate3d(9px, -13px, 0); opacity: 1; }
+}
+@keyframes cove-water-drift {
+  0%, 100% { transform: translate3d(-28px, 0, 0); }
+  50% { transform: translate3d(0, 9px, 0); }
+}
+
 @media (max-width: 850px) {
   .calm-scene { right: 115px; width: 145px; opacity: .45; }
   .calm-scene .cove-plant { width: 110px; }

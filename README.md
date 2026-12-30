@@ -99,7 +99,11 @@ Trên máy đã export Nhịp, `node scripts/test-installed.cjs` kiểm tra chí
 
 ### Nhịp và giảm chuyển động
 
-Hiệu ứng chuyển trang trượt 24px trong khoảng nửa giây; modal trượt vào có một nhịp nảy nhẹ. Minh họa trên dashboard có sóng, mặt trời và điểm nổi chuyển động chậm vô hạn. Việc vừa hoàn thành và thông báo tương ứng có dấu tick/phản hồi nảy. CSS làm toàn bộ chuyển động giao diện, vòng tiến độ dùng `requestAnimationFrame` và dừng sau mỗi lần cập nhật. Cài đặt `prefers-reduced-motion: reduce` tắt chuyển động và ngay khôi phục giá trị tiến độ thực. Menu, popup và modal giữ focus bàn phím đúng phạm vi, tôn trọng Escape và trả focus về nút đã mở. Màu kem, xanh rêu và terracotta được dùng nhất quán trên desktop/mobile.
+Hiệu ứng chuyển trang trượt 24px trong khoảng nửa giây; modal trượt vào có một nhịp nảy nhẹ. Minh họa trên dashboard có sóng, mặt trời và điểm nổi chuyển động chậm vô hạn. Việc vừa hoàn thành và thông báo tương ứng có dấu tick/phản hồi nảy.
+
+Nút **Xem lại chuyển động** dưới lời chào giúp chạy lại hiệu ứng mà không cần đóng/mở app. Nó chạy lại khối lời chào, vòng tiến độ và minh họa, giữ focus trên nút và không thay đổi việc/ghi chú. Khi thiết bị yêu cầu giảm chuyển động, nút được vô hiệu hóa và giải thích lý do qua tooltip.
+
+`tests/motion.spec.ts` kiểm tra replay qua hai lần bấm, giữ một cảnh minh họa và không chấp nhận cảnh báo React key trùng. Test cũng so sánh hai ảnh chụp của cảnh: **pixel phải thực sự thay đổi**, không chỉ có giá trị CSS animation. Kiểm tra này chạy cùng kiểm thử đầy đủ của mobile và reduced-motion. CSS làm toàn bộ chuyển động giao diện, vòng tiến độ dùng `requestAnimationFrame` và dừng sau mỗi lần cập nhật. Cài đặt `prefers-reduced-motion: reduce` tắt chuyển động và ngay khôi phục giá trị tiến độ thực. Menu, popup và modal giữ focus bàn phím đúng phạm vi, tôn trọng Escape và trả focus về nút đã mở. Màu kem, xanh rêu và terracotta được dùng nhất quán trên desktop/mobile.
 
 ### Số liệu đo trên máy này
 

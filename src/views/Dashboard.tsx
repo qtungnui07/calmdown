@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { ArrowRight, CalendarDays, CheckCheck, ChevronLeft, ChevronRight, Clock3, FileText, Flag, Leaf, ListChecks, Plus, Sparkles } from 'lucide-react';
+import { ArrowRight, CalendarDays, CheckCheck, ChevronLeft, ChevronRight, Clock3, FileText, Flag, Leaf, ListChecks, Play, Plus, Sparkles } from 'lucide-react';
 import type { Note, Task, View } from '../types';
 import { addDays, buildMonthGrid, formatMonth, greeting, isOverdue, longDate, toDateKey, todayKey } from '../utils/dates';
 import { CalmScene } from '../components/CalmScene';
 import { EmptyState, NoteCard, ProgressRing, TaskItem } from '../components/ui';
+import { useMediaQuery } from '../hooks/useMediaQuery';
 
 interface DashboardProps {
   tasks: Task[];
@@ -21,6 +22,8 @@ interface DashboardProps {
 
 export function Dashboard({ tasks, notes, onNavigate, onSelectDate, onAddTask, onToggleTask, onEditTask, onDeleteTask, onAddNote, onEditNote, onPinNote }: DashboardProps) {
   const [calendarMonth, setCalendarMonth] = useState(new Date());
+  const [motionRound, setMotionRound] = useState(0);
+  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   const currentDay = todayKey();
   const dayTasks = tasks.filter((task) => task.dueDate === currentDay || (!task.completed && task.dueDate < currentDay));
   const todaysPending = dayTasks.filter((task) => !task.completed);
@@ -34,10 +37,11 @@ export function Dashboard({ tasks, notes, onNavigate, onSelectDate, onAddTask, o
 
   return <div className="dashboard view-enter">
     <div className="page-heading"><div><p className="eyebrow">Không gian của bạn</p><h1>Tổng quan</h1></div><span className="current-date">{longDate()}</span></div>
-    <section className="welcome-card">
-      <div className="welcome-copy"><span className="welcome-kicker"><Leaf size={15} />Bắt đầu một ngày thật nhẹ nhàng</span><h2>{greeting()}, bạn! <span className="welcome-wave">✦</span></h2><p>{todaysPending.length ? <>Hôm nay bạn có <strong>{todaysPending.length} việc</strong> đang chờ.<br />Chọn một việc quan trọng, phần còn lại hãy để theo nhịp.</> : <>Những việc hôm nay đã gọn gàng.<br />Hãy tận hưởng khoảng trống bạn vừa tạo ra.</>}</p><button className="text-link" onClick={() => onNavigate('today')}>Xem nhịp hôm nay <ArrowRight size={17} /></button></div>
-      <CalmScene />
-      <div className="welcome-progress"><ProgressRing value={todayPercent} size={120} stroke={9} /><span>Nhịp của hôm nay</span></div>
+    <section className={`welcome-card${motionRound % 2 ? ' motion-replay-alt' : ''}`}>
+      <div className="welcome-copy"><span className="welcome-kicker"><Leaf size={15} />Bắt đầu một ngày thật nhẹ nhàng</span><h2>{greeting()}, bạn! <span className="welcome-wave">✦</span></h2><p>{todaysPending.length ? <>Hôm nay bạn có <strong>{todaysPending.length} việc</strong> đang chờ.<br />Chọn một việc quan trọng, phần còn lại hãy để theo nhịp.</> : <>Những việc hôm nay đã gọn gàng.<br />Hãy tận hưởng khoảng trống bạn vừa tạo ra.</>}</p><button className="text-link" onClick={() => onNavigate('today')}>Xem nhịp hôm nay <ArrowRight size={17} /></button>
+        <button className="motion-replay" onClick={() => setMotionRound(round => round + 1)} disabled={reducedMotion} title={reducedMotion ? 'Chuyển động đang tắt theo cài đặt hiển thị của thiết bị.' : 'Chạy lại hiệu ứng của khung lời chào, vòng tiến độ và sóng.'}><Play size={12} fill="currentColor" /> Xem lại chuyển động</button></div>
+      <CalmScene key={motionRound} />
+      <div className="welcome-progress" key={`progress-${motionRound}`}><ProgressRing value={todayPercent} size={120} stroke={9} /><span>Nhịp của hôm nay</span></div>
     </section>
     <section className="stats-grid" aria-label="Tóm tắt công việc">
       <button className="stat-card" onClick={() => onNavigate('today')}><span className="stat-icon stat-green"><ListChecks size={22} /></span><span className="stat-copy"><small>Việc cần làm</small><strong>{todaysPending.length}<em> việc hôm nay</em></strong></span><ArrowRight size={17} className="stat-arrow" /></button>

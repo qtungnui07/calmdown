@@ -6,15 +6,56 @@ test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
 });
 
+
+test('dashboard has a visible motion replay and preserves reduced motion', async ({ page }, testInfo) => {
+  const reactKeyWarnings: string[] = [];
+  page.on('console', message => {
+    if (message.text().includes('two children with the same key')) reactKeyWarnings.push(message.text());
+  });
+  await page.goto('/');
+  const replay = page.getByRole('button', { name: 'Xem lại chuyển động', exact: true });
+  await expect(page.locator('.calm-scene')).toHaveCount(1);
+  await expect(replay).toBeVisible();
+  await replay.click();
+  await expect(replay).toBeFocused();
+  await expect(page.locator('.welcome-card')).toHaveCSS('animation-name', /cove-welcome-reveal/);
+  await expect(page.locator('.ring-value')).toHaveCSS('animation-name', 'cove-ring-fill');
+  const scene = page.locator('.calm-scene');
+  const box = await scene.boundingBox();
+  if (!box) throw new Error('The dashboard scene is not rendered');
+  const before = await page.screenshot({ path: testInfo.outputPath('scene-before.png'), clip: box });
+  await page.waitForTimeout(550);
+  const after = await page.screenshot({ path: testInfo.outputPath('scene-after.png'), clip: box });
+  expect(before.equals(after), 'Rendered scene pixels must change, not only computed CSS').toBe(false);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(replay).toBeDisabled();
+  await expect.poll(() => page.evaluate(() => document.getAnimations({ subtree: true }).filter(animation => animation.playState === 'running').length)).toBe(0);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(replay).toBeEnabled();
+  await replay.click();
+  await expect(replay).toBeFocused();
+  await expect(page.locator('.calm-scene')).toHaveCount(1);
+  expect(reactKeyWarnings).toEqual([]);
+});
+
 test('dialogs, popovers and task feedback animate and restore focus', async ({ page }, testInfo) => {
   await page.goto('/');
   const addTask = sidebar(page).getByRole('button', { name: /Thêm việc mới/ });
   await addTask.click();
   const backdrop = page.locator('.modal-backdrop');
+  const modalExitObserved = backdrop.evaluate((element) => new Promise((resolve) => {
+    const observer = new MutationObserver(() => {
+      if (!element.classList.contains('is-closing')) return;
+      observer.disconnect();
+      resolve(true);
+    });
+    observer.observe(element, { attributes: true, attributeFilter: ['class'] });
+    window.setTimeout(() => { observer.disconnect(); resolve(false); }, 2000);
+  }));
   await expect(backdrop).toBeVisible();
   await expect(page.locator('.modal')).toHaveCSS('animation-name', 'cove-modal-pop');
   await page.keyboard.press('Escape');
-  await expect(backdrop).toHaveClass(/is-closing/);
+  expect(await modalExitObserved).toBe(true);
   await expect(page.locator('.modal')).toHaveCSS('animation-name', 'cove-modal-out');
   await expect(backdrop).toHaveCount(0);
   await expect(addTask).toBeFocused();
