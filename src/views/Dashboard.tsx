@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ArrowRight, CalendarDays, CheckCheck, ChevronLeft, ChevronRight, Clock3, FileText, Flag, Leaf, ListChecks, Plus, Sparkles } from 'lucide-react';
 import type { Note, Task, View } from '../types';
 import { addDays, buildMonthGrid, formatMonth, greeting, isOverdue, longDate, toDateKey, todayKey } from '../utils/dates';
-import { CoveMark } from '../components/CoveMark';
+import { CalmScene } from '../components/CalmScene';
 import { EmptyState, NoteCard, ProgressRing, TaskItem } from '../components/ui';
 
 interface DashboardProps {
@@ -36,7 +36,7 @@ export function Dashboard({ tasks, notes, onNavigate, onSelectDate, onAddTask, o
     <div className="page-heading"><div><p className="eyebrow">Không gian của bạn</p><h1>Tổng quan</h1></div><span className="current-date">{longDate()}</span></div>
     <section className="welcome-card">
       <div className="welcome-copy"><span className="welcome-kicker"><Leaf size={15} />Bắt đầu một ngày thật nhẹ nhàng</span><h2>{greeting()}, bạn! <span className="welcome-wave">✦</span></h2><p>{todaysPending.length ? <>Hôm nay bạn có <strong>{todaysPending.length} việc</strong> đang chờ.<br />Chọn một việc quan trọng, phần còn lại hãy để theo nhịp.</> : <>Những việc hôm nay đã gọn gàng.<br />Hãy tận hưởng khoảng trống bạn vừa tạo ra.</>}</p><button className="text-link" onClick={() => onNavigate('today')}>Xem nhịp hôm nay <ArrowRight size={17} /></button></div>
-      <div className="welcome-art" aria-hidden="true"><CoveMark className="cove-horizon" /><svg viewBox="0 0 210 180"><path d="M151 164c-7-54 5-100 32-139" fill="none" stroke="currentColor" strokeWidth="2"/><path d="M166 86c-22-12-26-30-17-38 17 6 24 20 17 38Zm10-24c19-8 26-23 20-33-18 1-29 16-20 33Zm-15 46c-23-8-32-25-25-36 18 0 30 16 25 36Zm3 20c20-4 33-17 29-29-17-4-32 9-29 29Z" fill="currentColor"/><circle cx="69" cy="38" r="4" fill="currentColor"/><circle cx="43" cy="73" r="2.5" fill="currentColor"/></svg></div>
+      <CalmScene />
       <div className="welcome-progress"><ProgressRing value={todayPercent} size={120} stroke={9} /><span>Nhịp của hôm nay</span></div>
     </section>
     <section className="stats-grid" aria-label="Tóm tắt công việc">

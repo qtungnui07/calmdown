@@ -30,7 +30,7 @@ export function Modal({ title, subtitle, onClose, children, className = '' }: Mo
     if (reducedMotion) { closeRef.current(); return; }
     closingRef.current = true;
     setClosing(true);
-    closingTimer.current = window.setTimeout(() => closeRef.current(), 220);
+    closingTimer.current = window.setTimeout(() => closeRef.current(), 280);
   };
   const requestCloseRef = useRef(requestClose);
   requestCloseRef.current = requestClose;
@@ -104,9 +104,21 @@ interface TaskItemProps {
 }
 
 export function TaskItem({ task, onToggle, onEdit, onDelete, compact = false }: TaskItemProps) {
+  const previousCompleted = useRef(task.completed);
+  const [completing, setCompleting] = useState(false);
+
+  useEffect(() => {
+    if (task.completed === previousCompleted.current) return;
+    previousCompleted.current = task.completed;
+    if (!task.completed) return;
+    setCompleting(true);
+    const timer = window.setTimeout(() => setCompleting(false), 720);
+    return () => window.clearTimeout(timer);
+  }, [task.completed]);
+
   const overdue = isOverdue(task.dueDate, task.dueTime, task.completed);
   return (
-    <article className={`task-item ${task.completed ? 'task-done' : ''} ${compact ? 'task-compact' : ''}`}>
+    <article className={`task-item ${task.completed ? 'task-done' : ''} ${completing ? 'is-completing' : ''} ${compact ? 'task-compact' : ''}`}>
       <button className="task-check" onClick={() => onToggle(task)} aria-label={task.completed ? `Mở lại: ${task.title}` : `Hoàn thành: ${task.title}`} aria-pressed={task.completed}>
         {task.completed && <Check size={15} strokeWidth={3} />}
       </button>

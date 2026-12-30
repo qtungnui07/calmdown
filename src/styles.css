@@ -810,7 +810,7 @@ button:active:not(:disabled) { transform: translateY(1px); }
 .mobile-bottom-nav > button.active:not(.mobile-add) > svg { animation: cove-nav-mark .24s ease-out backwards; }
 .toast { overflow: hidden; }
 .toast::after { content: ''; position: absolute; left: 16px; right: 16px; bottom: 4px; height: 2px; border-radius: 999px; background: #91a57980; transform-origin: left; animation: cove-toast-lifetime 4.5s linear both; pointer-events: none; }
-.toast.is-completion { border-color: #a3b78a; }
+.toast.is-completion { border-color: #a3b78a; animation: cove-toast-pop .48s cubic-bezier(.2, 1.35, .4, 1) backwards; }
 .toast.is-completion .toast-icon { animation: cove-complete .4s ease-out backwards; }
 .task-check svg path, .toast.is-completion .toast-icon path { stroke-dasharray: 26; animation: cove-tick .35s ease-out backwards; }
 
@@ -827,5 +827,90 @@ button:active:not(:disabled) { transform: translateY(1px); }
 @keyframes cove-backdrop-out { from { opacity: 1; } to { opacity: 0; } }
 @keyframes cove-modal-out { from { opacity: 1; transform: translateY(0) scale(1); } to { opacity: 0; transform: translateY(8px) scale(.98); } }
 @keyframes cove-toast-lifetime { from { transform: scaleX(1); } to { transform: scaleX(0); } }
-@keyframes cove-complete { 0% { opacity: .3; transform: scale(.8); } 70% { opacity: 1; transform: scale(1.08); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes cove-toast-pop {
+  from { opacity: 0; transform: translate3d(0, 30px, 0) scale(.88); }
+  75% { opacity: 1; transform: translate3d(0, -3px, 0) scale(1.015); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+/* Visible motion: short, readable interactions and one quiet living illustration. */
+.view-transition { animation: cove-page-in .52s cubic-bezier(.2, .78, .2, 1) backwards; }
+.view-enter .stat-card { animation-duration: .44s; }
+.view-enter .stat-card:nth-child(2) { animation-delay: .08s; }
+.view-enter .stat-card:nth-child(3) { animation-delay: .16s; }
+.modal-backdrop { animation-duration: .3s; }
+.modal-backdrop:not(.is-closing) .modal { animation: cove-modal-pop .46s cubic-bezier(.22, 1.3, .4, 1) both; }
+.modal-backdrop.is-closing,
+.modal-backdrop.is-closing .modal { animation-duration: .28s; }
+.task-item.is-completing .task-check { animation: cove-task-pop .66s cubic-bezier(.3, 1.5, .5, 1) backwards; }
+.task-item.is-completing { animation: cove-task-glow .7s ease-out backwards; }
+
+.calm-scene { color: #bda57a; animation: cove-scene-in .85s ease-out both; }
+.calm-scene .cove-horizon { top: 18px; left: 53px; width: 64px; height: 64px; animation: cove-sun-float 5s ease-in-out infinite; }
+.calm-scene .cove-plant { position: absolute; width: 142px; height: 158px; right: -8px; bottom: -1px; }
+.calm-scene .cove-water { position: absolute; left: -12px; bottom: 4px; width: 214px; height: 60px; overflow: hidden; color: #ad9162; opacity: .7; }
+.cove-water g { animation: cove-water-drift 4.5s linear infinite; }
+.cove-sun-ray { position: absolute; width: 15px; height: 1.5px; border-radius: 4px; background: #b87e4c; transform-origin: center; animation: cove-ray 3s ease-in-out infinite; }
+.cove-sun-ray-one { left: 34px; top: 37px; }
+.cove-sun-ray-two { left: 123px; top: 24px; transform: rotate(55deg); animation-delay: .7s; }
+.cove-sun-ray-three { left: 82px; top: 3px; transform: rotate(90deg); animation-delay: 1.4s; }
+.cove-mote { --mote-index: 0; position: absolute; left: calc(28px + var(--mote-index) * 36px); bottom: 30px; width: 5px; height: 5px; border-radius: 50%; background: #b87e4c; opacity: 0; animation: cove-mote-float 4.2s ease-in-out infinite; animation-delay: calc(var(--mote-index) * 1.35s); }
+.cove-spark { position: absolute; left: 26px; top: 78px; color: #b77b49; font-size: 15px; animation: cove-spark 3.6s ease-in-out infinite; }
+
+@keyframes cove-page-in {
+  from { opacity: 0; transform: translate3d(0, 24px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes cove-modal-pop {
+  0% { opacity: 0; transform: translate3d(0, 38px, 0) scale(.90); }
+  70% { opacity: 1; transform: translate3d(0, -5px, 0) scale(1.015); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes cove-task-pop {
+  0% { transform: scale(.6) rotate(-15deg); }
+  45% { transform: scale(1.35) rotate(7deg); }
+  75% { transform: scale(.94) rotate(0); }
+  100% { transform: scale(1); }
+}
+@keyframes cove-task-glow {
+  0%, 100% { background: transparent; }
+  35% { background: #e4edd8; }
+}
+@keyframes cove-scene-in {
+  from { opacity: 0; transform: translate3d(18px, 8px, 0) scale(.9); }
+  to { opacity: .8; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes cove-sun-float {
+  0%, 100% { transform: translate3d(0, 0, 0); opacity: .65; }
+  50% { transform: translate3d(0, -9px, 0); opacity: 1; }
+}
+@keyframes cove-water-drift {
+  from { transform: translate3d(-48px, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+@keyframes cove-ray {
+  0%, 100% { opacity: .3; }
+  50% { opacity: 1; }
+}
+@keyframes cove-mote-float {
+  0% { opacity: 0; transform: translate3d(0, 0, 0); }
+  25% { opacity: .75; }
+  100% { opacity: 0; transform: translate3d(8px, -82px, 0); }
+}
+@keyframes cove-spark {
+  0%, 100% { opacity: .3; transform: scale(.7) rotate(-15deg); }
+  50% { opacity: 1; transform: scale(1.15) rotate(10deg); }
+}
+@media (max-width: 1100px) {
+  .calm-scene { right: 135px; }
+}
+@media (max-width: 850px) {
+  .calm-scene { right: 115px; width: 145px; opacity: .45; }
+  .calm-scene .cove-plant { width: 110px; }
+  .calm-scene .cove-horizon { left: 24px; width: 54px; height: 54px; }
+  .calm-scene .cove-sun-ray, .calm-scene .cove-spark { display: none; }
+  .calm-scene .cove-water { left: -10px; }
+}
+@media (max-width: 560px) {
+  .calm-scene { right: -3px; opacity: .16; }
+}
 
