@@ -92,14 +92,14 @@ Trên máy đã export Nhịp, `node scripts/test-installed.cjs` kiểm tra chí
 - Installer native bàn giao: `1,221,995` bytes (~`1.17 MiB`), giảm khoảng `99%` dung lượng file cài.
 - Executable native: `3,653,120` bytes (~`3.48 MiB`). WebView2 Runtime dùng chung với hệ thống, không gói vào installer.
 
-- Chuyển trang/tháng, đóng mở modal, popup nhắc việc và menu mobile có chuyển động vào–ra.
+- Chuyển trang thấy rõ và modal có nhịp nảy; minh họa sóng/mặt trời/lá chuyển động nhẹ liên tục.
 - Vòng tiến độ, thanh tuần, dấu hoàn thành, ghim và nút bấm có phản hồi trực quan.
 - Hỗ trợ bàn phím: Escape đóng overlay, Tab giữ trong popup/menu/modal và focus trả về nút đã mở.
 - Tôn trọng `prefers-reduced-motion`; không thêm thư viện animation nặng.
 
 ### Nhịp và giảm chuyển động
 
-Hiệu ứng chuyển trang/menu/modal dùng CSS nhẹ; vòng tiến độ dùng `requestAnimationFrame` và dừng sau mỗi lần cập nhật. Cài đặt `prefers-reduced-motion: reduce` tắt chuyển động và ngay khôi phục giá trị tiến độ thực. Menu, popup và modal giữ focus bàn phím đúng phạm vi, tôn trọng Escape và trả focus về nút đã mở. Màu kem, xanh rêu và terracotta được dùng nhất quán trên desktop/mobile.
+Hiệu ứng chuyển trang trượt 24px trong khoảng nửa giây; modal trượt vào có một nhịp nảy nhẹ. Minh họa trên dashboard có sóng, mặt trời và điểm nổi chuyển động chậm vô hạn. Việc vừa hoàn thành và thông báo tương ứng có dấu tick/phản hồi nảy. CSS làm toàn bộ chuyển động giao diện, vòng tiến độ dùng `requestAnimationFrame` và dừng sau mỗi lần cập nhật. Cài đặt `prefers-reduced-motion: reduce` tắt chuyển động và ngay khôi phục giá trị tiến độ thực. Menu, popup và modal giữ focus bàn phím đúng phạm vi, tôn trọng Escape và trả focus về nút đã mở. Màu kem, xanh rêu và terracotta được dùng nhất quán trên desktop/mobile.
 
 ### Số liệu đo trên máy này
 
