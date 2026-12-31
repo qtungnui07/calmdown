@@ -81,6 +81,10 @@ pub fn run() {
                 .min_inner_size(360.0, 650.0)
                 .center()
                 .initialization_script(init);
+            if cfg!(windows) {
+                // Cove's web titlebar replaces the native caption only on Windows.
+                builder = builder.decorations(false);
+            }
             if let Some(root) = profile_override() {
                 builder = builder.data_directory(root.join("webview2"));
             }

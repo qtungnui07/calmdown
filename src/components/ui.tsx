@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { BookOpen, BriefcaseBusiness, Check, CheckCheck, Clock3, HeartPulse, Pencil, Pin, Trash2, UserRound, X } from 'lucide-react';
 import type { Category, Note, Priority, Task } from '../types';
 import { dueLabel, fromDateKey, isOverdue } from '../utils/dates';
-import { useMediaQuery } from '../hooks/useMediaQuery';
+import { useReducedMotion } from '../hooks/useMotionPreference';
 
 interface ModalProps {
   title: string;
@@ -22,7 +22,7 @@ export function Modal({ title, subtitle, onClose, children, className = '' }: Mo
   const closingRef = useRef(false);
   const closingTimer = useRef<number | null>(null);
   const [closing, setClosing] = useState(false);
-  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
+  const reducedMotion = useReducedMotion();
   closeRef.current = onClose;
 
   const requestClose = () => {
@@ -147,7 +147,7 @@ export function ProgressRing({ value, size = 116, stroke = 9 }: { value: number;
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
   const safeValue = Math.max(0, Math.min(100, value));
-  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
+  const reducedMotion = useReducedMotion();
   const animatedValue = useRef(0);
   const [displayValue, setDisplayValue] = useState(0);
 

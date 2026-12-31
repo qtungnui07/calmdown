@@ -4,6 +4,7 @@ import type { Task, View } from '../types';
 import { CoveMark } from './CoveMark';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { todayKey } from '../utils/dates';
+import type { MotionMode } from '../hooks/useMotionPreference';
 
 interface SidebarProps {
   view: View;
@@ -11,10 +12,12 @@ interface SidebarProps {
   onNavigate: (view: View) => void;
   onAdd: () => void;
   mobileOpen: boolean;
+  motionMode: MotionMode;
+  onMotionChange: (mode: MotionMode) => void;
   onMobileClose: () => void;
 }
 
-export function Sidebar({ view, tasks, onNavigate, onAdd, mobileOpen, onMobileClose }: SidebarProps) {
+export function Sidebar({ view, tasks, onNavigate, onAdd, mobileOpen, onMobileClose, motionMode, onMotionChange }: SidebarProps) {
   const isCompact = useMediaQuery('(max-width: 850px)');
   const active = tasks.filter((task) => !task.completed);
   const todayCount = active.filter((task) => task.dueDate <= todayKey()).length;
@@ -31,7 +34,7 @@ export function Sidebar({ view, tasks, onNavigate, onAdd, mobileOpen, onMobileCl
     const previousFocus = document.activeElement as HTMLElement | null;
     const previousOverflow = document.body.style.overflow;
     const drawer = document.querySelector<HTMLElement>('.sidebar');
-    const getFocusable = () => Array.from(drawer?.querySelectorAll<HTMLElement>('button:not(:disabled)') ?? []).filter((element) => element.getClientRects().length > 0);
+    const getFocusable = () => Array.from(drawer?.querySelectorAll<HTMLElement>('button:not(:disabled), select:not(:disabled)') ?? []).filter((element) => element.getClientRects().length > 0);
     drawer?.querySelector<HTMLButtonElement>('.sidebar-close')?.focus({ preventScroll: true });
     document.body.style.overflow = 'hidden';
     const onKeyDown = (event: KeyboardEvent) => {
@@ -54,7 +57,7 @@ export function Sidebar({ view, tasks, onNavigate, onAdd, mobileOpen, onMobileCl
 
   return <>
     <button className={`sidebar-overlay ${mobileOpen ? 'is-open' : ''}`} aria-label="Đóng thanh điều hướng" aria-hidden={!mobileOpen} disabled={!mobileOpen} tabIndex={mobileOpen ? 0 : -1} onClick={onMobileClose} />
-    <aside className={`sidebar ${mobileOpen ? 'sidebar-mobile-open' : ''}`} aria-label="Cove" aria-hidden={isCompact && !mobileOpen} inert={isCompact && !mobileOpen}>
+    <aside className={`sidebar ${mobileOpen ? 'sidebar-mobile-open' : ''}`} aria-label="Cove" aria-hidden={isCompact && !mobileOpen} inert={isCompact && !mobileOpen} tabIndex={0}>
       <div className="brand-row"><button className="brand" onClick={() => navigate('dashboard')} aria-label="Cove — Tổng quan"><span className="brand-mark"><CoveMark width={25} height={25} /></span><span className="brand-name">cove<span>.</span></span></button><button className="icon-button sidebar-close" onClick={onMobileClose} aria-label="Đóng menu"><X size={20} /></button></div>
       <p className="brand-tagline">Your day, in one calm place.</p>
       <button className="button sidebar-add" onClick={onAdd}><Plus size={19} />Thêm việc mới<span>⌘ K</span></button>
@@ -69,6 +72,7 @@ export function Sidebar({ view, tasks, onNavigate, onAdd, mobileOpen, onMobileCl
       </nav>
       <div className="sidebar-bottom">
         <div className="gentle-tip"><span className="tip-icon"><Sun size={20} /></span><strong>Một chút cũng là tiến bộ</strong><p>Đừng cố làm tất cả. Hãy chọn một việc quan trọng cho hôm nay.</p></div>
+        <label className="motion-preference"><span>Chuyển động</span><select aria-label="Chế độ chuyển động" value={motionMode} onChange={(event) => onMotionChange(event.target.value as MotionMode)} title="Chỉ áp dụng cho Cove. Theo hệ thống làm theo hệ thống; Cho phép bật chuyển động; Giảm tối đa dừng các hiệu ứng." aria-describedby="motion-help"><option value="system">Theo hệ thống</option><option value="allow">Cho phép</option><option value="reduce">Giảm tối đa</option></select><span className="sr-only" id="motion-help">Theo hệ thống là mặc định. Cho phép chỉ bật chuyển động trong Cove, không thay đổi cài đặt Windows. Giảm tối đa luôn dừng hiệu ứng và chạy lại.</span></label>
         <div className="user-space"><span className="avatar"><CircleUserRound size={20} /></span><span><strong>Không gian cá nhân</strong><small>Chỉ của riêng bạn</small></span><span className="online-dot" title="Đã lưu trên thiết bị" /></div>
       </div>
       <button className="sidebar-month-button" aria-label="Tháng hiện tại"><ChevronLeft size={14} />{new Date().toLocaleDateString('vi-VN', { month: 'long', year: 'numeric' })}<ChevronRight size={14} /></button>

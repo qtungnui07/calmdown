@@ -1,10 +1,11 @@
 import { useEffect, useReducer, useRef, useState } from 'react';
 import { Bell, CalendarDays, Check, CheckCircle2, ClipboardList, FileText, LayoutDashboard, Menu, Plus, Search, ShieldCheck, X } from 'lucide-react';
 import { loadPlannerData, plannerReducer, savePlannerData } from './data/planner';
-import { useMediaQuery } from './hooks/useMediaQuery';
+import { MotionPreferenceProvider, useMotionPreference, useReducedMotion } from './hooks/useMotionPreference';
 import type { Note, Task, View } from './types';
 import { dateTimeValue, dueLabel, todayKey } from './utils/dates';
 import { Sidebar } from './components/Sidebar';
+import { WindowTitlebar, coveNativeWindow } from './components/WindowTitlebar';
 import { TaskModal } from './components/TaskModal';
 import { NoteModal } from './components/NoteModal';
 import { ConfirmDialog } from './components/ConfirmDialog';
@@ -16,7 +17,7 @@ import { NotesView } from './views/NotesView';
 type Confirm = { kind: 'task'; item: Task } | { kind: 'note'; item: Note };
 type Toast = { id: number; message: string; onUndo?: () => void; completion?: boolean };
 
-export default function App() {
+function CoveApp() {
   const [data, dispatch] = useReducer(plannerReducer, undefined, loadPlannerData);
   const [view, setView] = useState<View>('dashboard');
   const [query, setQuery] = useState('');
@@ -26,7 +27,9 @@ export default function App() {
   const [confirm, setConfirm] = useState<Confirm | null>(null);
   const [toast, setToast] = useState<Toast | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
+  const reducedMotion = useReducedMotion();
+  const { mode: motionMode, setMode: setMotionMode } = useMotionPreference();
+  const nativeChrome = coveNativeWindow() !== null;
   const [remindersOpen, setRemindersOpen] = useState(false);
   const [remindersClosing, setRemindersClosing] = useState(false);
   const [notifications, setNotifications] = useState<NotificationPermission | 'unsupported'>(() => 'Notification' in window ? Notification.permission : 'unsupported');
@@ -143,7 +146,7 @@ export default function App() {
     setView(next);
     setQuery('');
     closeReminders();
-    window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
   };
   const toggleTask = (task: Task) => {
     dispatch({ type: 'toggle-task', id: task.id });
@@ -176,8 +179,9 @@ export default function App() {
     { view: 'calendar', label: 'Lịch', icon: CalendarDays }, { view: 'notes', label: 'Ghi chú', icon: FileText },
   ];
 
-  return <div className="app-shell">
-    <Sidebar view={view} tasks={data.tasks} onNavigate={navigate} onAdd={() => setTaskEditor({})} mobileOpen={mobileOpen} onMobileClose={() => setMobileOpen(false)} />
+  return <div className={nativeChrome ? 'app-shell cove-native-window' : 'app-shell'}>
+    <WindowTitlebar currentView={({ dashboard: 'Tổng quan', tasks: 'Việc của tôi', calendar: 'Lịch', notes: 'Ghi chú', today: 'Hôm nay', upcoming: 'Sắp tới', completed: 'Đã hoàn thành' } as const)[view]} />
+    <Sidebar view={view} tasks={data.tasks} onNavigate={navigate} onAdd={() => setTaskEditor({})} mobileOpen={mobileOpen} onMobileClose={() => setMobileOpen(false)} motionMode={motionMode} onMotionChange={setMotionMode} />
     <main className="main-shell" inert={mobileOpen || taskEditor !== null || noteEditor !== null || confirm !== null}>
       <header className="topbar"><button className="icon-button mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Mở menu"><Menu size={23} /></button><label className="global-search"><Search size={19} /><input value={query} onChange={(event) => { setQuery(event.target.value); if (event.target.value && !['tasks', 'notes', 'today', 'upcoming', 'completed'].includes(view)) setView('tasks'); }} onKeyDown={(event) => { if (event.key === 'Escape') { setQuery(''); event.currentTarget.blur(); } }} placeholder={view === 'notes' ? 'Tìm trong ghi chú...' : 'Tìm việc cần làm...'} aria-label="Tìm việc cần làm hoặc ghi chú" />{query && <button onClick={() => setQuery('')} aria-label="Xóa từ khóa"><X size={16} /></button>}</label><div className="topbar-right"><span className="local-status"><ShieldCheck size={16} />Riêng tư trên máy của bạn</span><div className="reminders-wrap" ref={reminderRef}><button className={`icon-button notification-button ${remindersOpen ? 'is-active' : ''}`} onClick={toggleReminders} aria-label="Nhắc việc" aria-expanded={remindersOpen}><Bell size={20} />{reminderTasks.length > 0 && <span>{reminderTasks.length}</span>}</button>{remindersOpen && <div className={`reminders-popover ${remindersClosing ? 'is-closing' : ''}`} role="dialog" aria-label="Việc sắp tới" aria-modal="true" inert={remindersClosing} tabIndex={-1}><div className="popover-heading"><div><h3>Việc sắp tới</h3><p>Lời nhắc nhỏ, đúng lúc cần.</p></div><Bell size={19} /></div>{reminderTasks.length ? <div className="reminder-list">{reminderTasks.map((task) => <button key={task.id} onClick={() => { setTaskEditor({ task }); closeReminders(); }}><span className={`reminder-task-dot priority-${task.priority}`} /><span><strong>{task.title}</strong><small>{dueLabel(task.dueDate, task.dueTime)}</small></span></button>)}</div> : <p className="no-reminders">Chưa có lời nhắc nào sắp tới. Thêm giờ và chế độ nhắc khi tạo công việc nhé.</p>}<div className="reminders-settings">{notifications === 'granted' ? <span><CheckCircle2 size={15} />Thông báo trình duyệt đã bật</span> : notifications === 'unsupported' ? <span>Nhắc việc khi ứng dụng đang mở</span> : <button onClick={requestNotifications}><Bell size={14} />Bật thông báo trình duyệt</button>}</div></div>}</div></div></header>
       <div className="content"><div className="view-transition" key={view}>{view === 'dashboard' && <Dashboard tasks={data.tasks} notes={data.notes} onNavigate={navigate} onSelectDate={setSelectedDate} onAddTask={() => setTaskEditor({})} onToggleTask={toggleTask} onEditTask={(task) => setTaskEditor({ task })} onDeleteTask={(task) => setConfirm({ kind: 'task', item: task })} onAddNote={() => setNoteEditor({})} onEditNote={(note) => setNoteEditor({ note })} onPinNote={noteActions.onPin} />}{['tasks', 'today', 'upcoming', 'completed'].includes(view) && <TasksView view={view} tasks={data.tasks} query={query} onClearQuery={() => setQuery('')} onAdd={() => setTaskEditor({})} {...taskActions} />}{view === 'calendar' && <CalendarView tasks={data.tasks} selectedDate={selectedDate} onSelectDate={setSelectedDate} onAdd={(date) => setTaskEditor({ date })} {...taskActions} />}{view === 'notes' && <NotesView notes={data.notes} query={query} onClearQuery={() => setQuery('')} onAdd={() => setNoteEditor({})} {...noteActions} />}</div></div>
@@ -188,4 +192,8 @@ export default function App() {
     {confirm && <ConfirmDialog title={confirm.kind === 'task' ? 'Xóa công việc này?' : 'Xóa ghi chú này?'} message={confirm.kind === 'task' ? `“${confirm.item.title}” sẽ bị xóa. Bạn vẫn có thể hoàn tác ngay sau đó.` : 'Nội dung ghi chú sẽ bị xóa khỏi thiết bị. Bạn có thể hoàn tác ngay sau đó.'} onClose={() => setConfirm(null)} onConfirm={deleteConfirmed} />}
     {toast && <div className={`toast ${toast.completion ? 'is-completion' : ''}`} key={toast.id} role="status"><span className="toast-icon"><Check size={18} /></span><p>{toast.message}</p>{toast.onUndo && <button onClick={() => { toast.onUndo?.(); setToast(null); }}>Hoàn tác</button>}<button className="toast-close" onClick={() => setToast(null)} aria-label="Đóng thông báo"><X size={16} /></button></div>}
   </div>;
+}
+
+export default function App() {
+  return <MotionPreferenceProvider><CoveApp /></MotionPreferenceProvider>;
 }

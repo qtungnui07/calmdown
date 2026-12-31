@@ -2,7 +2,7 @@
 
 **Your day, in one calm place.**
 
-Ứng dụng cá nhân bằng tiếng Việt cho công việc, hạn chót, lời nhắc và ghi chú. Phiên bản này có giao diện kem ấm – xanh rêu – nâu đất, chuyển động nhẹ và tôn trọng thiết lập giảm chuyển động của hệ điều hành/trình duyệt.
+Ứng dụng cá nhân bằng tiếng Việt cho công việc, hạn chót, lời nhắc và ghi chú. Phiên bản này có giao diện kem ấm – xanh rêu – nâu đất, chuyển động nhẹ và mặc định tôn trọng thiết lập giảm chuyển động của hệ điều hành/trình duyệt; có thể chọn riêng cho Cove nếu muốn.
 
 **Không cần tài khoản, không có máy chủ và không gửi dữ liệu cá nhân đi đâu.**
 
@@ -36,6 +36,8 @@ Dữ liệu mẫu giúp lần mở đầu tiên dễ khám phá. Bạn có thể
 Trong lúc **Cove** đang mở, lời nhắc sẽ xuất hiện trong ứng dụng. Nhấn biểu tượng chuông và cho phép thông báo nếu muốn nhận thông báo hệ điều hành. Phiên bản hiện tại không chạy nền hoặc gửi nhắc việc khi đã đóng ứng dụng.
 
 Cove Desktop dùng **Rust + WebView2**, **không dùng Electron**. Ứng dụng chạy bằng runtime WebView2 có sẵn trên Windows thay vì gói thêm Chromium riêng.
+
+Trên Windows, thanh tiêu đề nằm liền trong giao diện Cove thay vì là thanh Windows rời rạc. Kéo vùng tiêu đề để di chuyển, hoặc nhấn đúp để phóng to/khôi phục. Ba nút thu gọn, phóng to/khôi phục và đóng dùng lệnh cửa sổ Tauri thật; không phải hiệu ứng CSS giả lập và không xuất hiện trên bản web. Capability `main` chỉ thêm bốn quyền cho đúng các thao tác này và kéo cửa sổ, không mở quyền focus, filesystem, shell hay remote content. Sidebar dùng scrollbar mảnh với nền trong suốt, không mũi tên Windows; vẫn cuộn được bằng chuột và bàn phím khi cửa sổ thấp.
 
 ### Cài đặt
 
@@ -97,13 +99,23 @@ Trên máy đã export Nhịp, `node scripts/test-installed.cjs` kiểm tra chí
 - Hỗ trợ bàn phím: Escape đóng overlay, Tab giữ trong popup/menu/modal và focus trả về nút đã mở.
 - Tôn trọng `prefers-reduced-motion`; không thêm thư viện animation nặng.
 
+### Chọn chuyển động riêng cho Cove
+
+Tùy chọn **Chế độ chuyển động** ở thanh bên có ba lựa chọn, được lưu trên thiết bị:
+
+- **Theo hệ thống** (mặc định): làm theo `prefers-reduced-motion` mà app nhận được từ trình duyệt/WebView.
+- **Cho phép**: cho phép chuyển động trong Cove nếu bạn muốn, kể cả khi tín hiệu trên được bật. Chỉ áp dụng cho Cove, **không thay đổi cài đặt Windows**.
+- **Giảm tối đa**: luôn dừng chuyển động và chạy lại hiệu ứng đón chào, kể cả khi hệ thống không yêu cầu giảm.
+
+Chế độ này dùng chung cho CSS, replay, chuyển trang, vòng tiến độ và hành vi đóng popup/modal. Preference lưu trong key riêng `cove-motion-preference-v1`, tách khỏi dữ liệu việc và ghi chú. Có thể chọn lại bất kỳ lúc nào.
+
 ### Nhịp và giảm chuyển động
 
 Hiệu ứng chuyển trang trượt 24px trong khoảng nửa giây; modal trượt vào có một nhịp nảy nhẹ. Minh họa trên dashboard có sóng, mặt trời và điểm nổi chuyển động chậm vô hạn. Việc vừa hoàn thành và thông báo tương ứng có dấu tick/phản hồi nảy.
 
-Nút **Xem lại chuyển động** dưới lời chào giúp chạy lại hiệu ứng mà không cần đóng/mở app. Nó chạy lại khối lời chào, vòng tiến độ và minh họa, giữ focus trên nút và không thay đổi việc/ghi chú. Khi thiết bị yêu cầu giảm chuyển động, nút được vô hiệu hóa và giải thích lý do qua tooltip.
+Nút **Xem lại chuyển động** dưới lời chào giúp chạy lại hiệu ứng mà không cần đóng/mở app. Nó chạy lại khối lời chào, vòng tiến độ và minh họa, giữ focus trên nút và không thay đổi việc/ghi chú. Khi Cove đang ở chế độ giảm chuyển động (theo máy hoặc bạn chọn trực tiếp), nút được vô hiệu hóa và giải thích lý do qua tooltip.
 
-`tests/motion.spec.ts` kiểm tra replay qua hai lần bấm, giữ một cảnh minh họa và không chấp nhận cảnh báo React key trùng. Test cũng so sánh hai ảnh chụp của cảnh: **pixel phải thực sự thay đổi**, không chỉ có giá trị CSS animation. Kiểm tra này chạy cùng kiểm thử đầy đủ của mobile và reduced-motion. CSS làm toàn bộ chuyển động giao diện, vòng tiến độ dùng `requestAnimationFrame` và dừng sau mỗi lần cập nhật. Cài đặt `prefers-reduced-motion: reduce` tắt chuyển động và ngay khôi phục giá trị tiến độ thực. Menu, popup và modal giữ focus bàn phím đúng phạm vi, tôn trọng Escape và trả focus về nút đã mở. Màu kem, xanh rêu và terracotta được dùng nhất quán trên desktop/mobile.
+`tests/motion.spec.ts` kiểm tra replay qua hai lần bấm, giữ một cảnh minh họa và không chấp nhận cảnh báo React key trùng. Test cũng so sánh hai ảnh chụp của cảnh: **pixel phải thực sự thay đổi**, không chỉ có giá trị CSS animation. `tests/motion-preference.spec.ts` kiểm tra tùy chọn riêng: khi `reduce` của hệ thống đang bật, chọn **Cho phép** phải làm pixel thay đổi; **Giảm tối đa** phải dừng scene, giữ preference qua reload và không sửa dữ liệu planner. Kiểm tra này chạy cùng kiểm thử đầy đủ của mobile và reduced-motion. CSS làm toàn bộ chuyển động giao diện, vòng tiến độ dùng `requestAnimationFrame` và dừng sau mỗi lần cập nhật. Cài đặt `prefers-reduced-motion: reduce` tắt chuyển động và ngay khôi phục giá trị tiến độ thực. Menu, popup và modal giữ focus bàn phím đúng phạm vi, tôn trọng Escape và trả focus về nút đã mở. Màu kem, xanh rêu và terracotta được dùng nhất quán trên desktop/mobile.
 
 ### Số liệu đo trên máy này
 
